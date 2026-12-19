@@ -60,7 +60,14 @@ build() {
     if [ "$compiler" == "clang" ]; then
         clang_option=(-DCMAKE_INSTALL_PREFIX=$clang_root -DMINGW_INSTALL_PREFIX=$buildroot/build$bit/install/$arch-w64-mingw32 -DCLANG_PACKAGES_LTO=ON)
     fi
-    cmake -Wno-dev --fresh -DTARGET_ARCH=$arch-w64-mingw32 $gcc_arch -DCOMPILER_TOOLCHAIN=$compiler "${clang_option[@]}" $extra_option -DENABLE_CCACHE=ON -DSINGLE_SOURCE_LOCATION=$srcdir -DRUSTUP_LOCATION=$buildroot/install_rustup -G Ninja -H$gitdir -B$buildroot/build$bit
+    if [ "${SLIM_SKIP_SYNC:-0}" = "1" ]; then
+        # hide .git in cached sources so CMake regenerates the same step graph as the cached build (no new check-git steps)
+        find $srcdir -mindepth 2 -maxdepth 2 -name .git -exec sh -c 'mv "$1" "$1.hidden"' _ {} \;
+        cmake -Wno-dev --fresh -DTARGET_ARCH=$arch-w64-mingw32 $gcc_arch -DCOMPILER_TOOLCHAIN=$compiler "${clang_option[@]}" $extra_option -DENABLE_CCACHE=ON -DSINGLE_SOURCE_LOCATION=$srcdir -DRUSTUP_LOCATION=$buildroot/install_rustup -G Ninja -H$gitdir -B$buildroot/build$bit
+        find $srcdir -mindepth 2 -maxdepth 2 -name .git.hidden -exec sh -c 'mv "$1" "${1%.hidden}"' _ {} \;
+    else
+        cmake -Wno-dev --fresh -DTARGET_ARCH=$arch-w64-mingw32 $gcc_arch -DCOMPILER_TOOLCHAIN=$compiler "${clang_option[@]}" $extra_option -DENABLE_CCACHE=ON -DSINGLE_SOURCE_LOCATION=$srcdir -DRUSTUP_LOCATION=$buildroot/install_rustup -G Ninja -H$gitdir -B$buildroot/build$bit
+    fi
 
     if [ -f "$gitdir/../slim-libmpv.patch" ]; then
         grep -q -- '-Dlua=disabled' "$gitdir/packages/mpv.cmake" || { echo 'ERROR: slim mpv.cmake patch missing'; exit 1; }
@@ -100,13 +107,6 @@ build() {
         done
         # restored sources may be newer than restored build stamps: backdate sources so untouched packages stay built
         find $srcdir -not -path '*/.git/*' -exec touch -h -d '2020-01-01' {} + 2>/dev/null || true
-        # sources cache now has .git dirs for more packages than when build cache was created; fill missing check-git stamps
-        for d in $buildroot/build$bit/packages/*-prefix/src/*-stamp; do
-            n=$(basename "$d" -stamp)
-            if [ -f "$d/$n-download" ] && [ ! -f "$d/$n-check-git" ]; then
-                touch "$d/$n-check-git"
-            fi
-        done
         echo '--- ninja dry-run explain ---'
         ninja -C $buildroot/build$bit -d explain -n mpv 2>&1 | head -400 || true
         echo '--- end dry-run ---'
