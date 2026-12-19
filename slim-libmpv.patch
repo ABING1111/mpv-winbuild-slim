@@ -150,27 +150,25 @@ index 57d6b17..d72fab9 100644
      INSTALL_COMMAND ${MAKE} install
      LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
 diff --git a/packages/libplacebo.cmake b/packages/libplacebo.cmake
-index b5797dc..953d58b 100644
+index b5797dc..7a16fd0 100644
 --- a/packages/libplacebo.cmake
 +++ b/packages/libplacebo.cmake
-@@ -2,9 +2,6 @@ get_property(src_glad TARGET glad PROPERTY _EP_SOURCE_DIR)
+@@ -2,7 +2,6 @@ get_property(src_glad TARGET glad PROPERTY _EP_SOURCE_DIR)
  get_property(src_fast_float TARGET fast_float PROPERTY _EP_SOURCE_DIR)
  ExternalProject_Add(libplacebo
      DEPENDS
 -        vulkan
--        shaderc
--        spirv-cross
+         shaderc
+         spirv-cross
          lcms2
-         glad
-         fast_float
-@@ -25,10 +22,13 @@ ExternalProject_Add(libplacebo
+@@ -25,10 +24,13 @@ ExternalProject_Add(libplacebo
          --cross-file=${MESON_CROSS}
          --default-library=static
          -Dd3d11=enabled
 +        -Dvulkan=disabled
 +        -Dopengl=disabled
 +        -Dglslang=disabled
-+        -Dshaderc=disabled
++        -Dshaderc=enabled
          -Ddebug=true
          -Db_ndebug=true
          -Doptimization=3
@@ -179,10 +177,10 @@ index b5797dc..953d58b 100644
      BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR>
      INSTALL_COMMAND ${EXEC} ninja -C <BINARY_DIR> install
 diff --git a/packages/mpv.cmake b/packages/mpv.cmake
-index a7e44de..cf3823c 100644
+index a7e44de..855eb69 100644
 --- a/packages/mpv.cmake
 +++ b/packages/mpv.cmake
-@@ -1,25 +1,12 @@
+@@ -1,26 +1,15 @@
  ExternalProject_Add(mpv
      DEPENDS
 -        angle-headers
@@ -206,9 +204,12 @@ index a7e44de..cf3823c 100644
 -        subrandr
 -        libsixel
          curl
++        shaderc
++        spirv-cross
      GIT_REPOSITORY https://github.com/mpv-player/mpv.git
      SOURCE_DIR ${SOURCE_LOCATION}
-@@ -40,22 +27,38 @@ ExternalProject_Add(mpv
+     GIT_CLONE_FLAGS "--filter=tree:0"
+@@ -40,22 +29,38 @@ ExternalProject_Add(mpv
          -Dcplayer=false
          -Dlibmpv=true
          -Dpdf-build=disabled
@@ -228,15 +229,14 @@ index a7e44de..cf3823c 100644
          -Drubberband=disabled
          -Dlcms2=enabled
          -Dopenal=disabled
--        -Dspirv-cross=enabled
+         -Dspirv-cross=enabled
 -        -Dvulkan=enabled
 -        -Dvapoursynth=enabled
 -        -Dsubrandr=enabled
 -        -Dsixel=enabled
 -        ${mpv_gl}
-+        -Dspirv-cross=disabled
 +        -Dvulkan=disabled
-+        -Dshaderc=disabled
++        -Dshaderc=enabled
 +        -Dvapoursynth=disabled
 +        -Dsubrandr=disabled
 +        -Dsixel=disabled
