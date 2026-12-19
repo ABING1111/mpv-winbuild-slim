@@ -1,0 +1,261 @@
+diff --git a/packages/ffmpeg.cmake b/packages/ffmpeg.cmake
+index 57d6b17..d72fab9 100644
+--- a/packages/ffmpeg.cmake
++++ b/packages/ffmpeg.cmake
+@@ -1,39 +1,8 @@
+ ExternalProject_Add(ffmpeg
+     DEPENDS
+-        amf-headers
+-        nvcodec-headers
+-        bzip2
+-        lame
+-        lcms2
+         openssl
+-        libass
+-        libbluray
+-        libmodplug
+-        libpng
+-        libsoxr
+-        libbs2b
+-        libvpx
+-        libwebp
+-        libzimg
+-        libmysofa
+-        fontconfig
+-        harfbuzz
+         opus
+-        speex
+-        vorbis
+-        libxml2
+-        libvpl
+-        libopenmpt
+-        libjxl
+-        libplacebo
+-        libaribcaption
+-        aom
+-        svtav1
+         dav1d
+-        vapoursynth
+-        ${ffmpeg_uavs3d}
+-        libva
+-        openal-soft
+     GIT_REPOSITORY https://github.com/FFmpeg/FFmpeg.git
+     SOURCE_DIR ${SOURCE_LOCATION}
+     GIT_CLONE_FLAGS "--sparse --filter=tree:0"
+@@ -48,52 +17,68 @@ ExternalProject_Add(ffmpeg
+         --enable-cross-compile
+         --enable-runtime-cpudetect
+         --enable-version3
+-        --enable-vapoursynth
+-        --enable-libass
+-        --enable-libbluray
+-        --enable-libfreetype
+-        --enable-libfribidi
+-        --enable-libfontconfig
+-        --enable-libharfbuzz
+-        --enable-libmodplug
+-        --enable-libopenmpt
+-        --enable-libmp3lame
+-        --enable-lcms2
++        --disable-encoders
++        --disable-muxers
++        --disable-devices
+         --enable-libopus
+-        --enable-libsoxr
+-        --enable-libspeex
+-        --enable-libvorbis
+-        --enable-libbs2b
+-        --enable-libvpx
+-        --enable-libwebp
+-        --enable-libaom
+-        --enable-libsvtav1
+         --enable-libdav1d
+-        ${ffmpeg_uavs3d_cmd}
+-        --enable-libzimg
+         --enable-openssl
+-        --enable-libxml2
+-        --enable-libmysofa
+-        --enable-libvpl
+-        --enable-libjxl
+-        --enable-libplacebo
+-        --enable-libaribcaption
+-        --enable-cuda-llvm
+-        --enable-cuvid
+-        --enable-nvdec
+-        --enable-nvenc
+-        --enable-amf
+-        --enable-openal
++        --disable-autodetect
++        --disable-libass
++        --disable-libbluray
++        --disable-libfreetype
++        --disable-libfribidi
++        --disable-libfontconfig
++        --disable-libharfbuzz
++        --disable-libmodplug
++        --disable-libopenmpt
++        --disable-libmp3lame
++        --disable-lcms2
++        --disable-libsoxr
++        --disable-libspeex
++        --disable-libvorbis
++        --disable-libbs2b
++        --disable-libvpx
++        --disable-libwebp
++        --disable-libaom
++        --disable-libsvtav1
++        --disable-libzimg
++        --disable-libxml2
++        --disable-libmysofa
++        --disable-libvpl
++        --disable-libjxl
++        --disable-libplacebo
++        --disable-libaribcaption
++        --disable-libx264
++        --disable-libx265
++        --disable-libdvdnav
++        --disable-libdvdread
++        --disable-libzvbi
++        --disable-libssh
++        --disable-libsrt
++        --disable-librubberband
++        --disable-libuavs3d
++        --disable-libdavs2
++        --disable-vapoursynth
++        --disable-avisynth
++        --disable-openal
++        --disable-cuda
++        --disable-cuda-llvm
++        --disable-cuvid
++        --disable-nvdec
++        --disable-nvenc
++        --disable-amf
++        --disable-vaapi
++        --disable-vdpau
++        --disable-videotoolbox
++        --enable-d3d11va
++        --enable-dxva2
+         --disable-doc
+         --disable-ffplay
+         --disable-ffprobe
+-        --enable-vaapi
+-        --disable-vdpau
+-        --disable-videotoolbox
+-        --disable-decoder=libaom_av1
+         ${ffmpeg_lto}
+         --extra-cflags='-Wno-error=int-conversion'
+-        "--extra-libs='${ffmpeg_extra_libs}'" # -lstdc++ / -lc++ needs by libjxl and shaderc
++        "--extra-libs='${ffmpeg_extra_libs}'"
+     BUILD_COMMAND ${MAKE}
+     INSTALL_COMMAND ${MAKE} install
+     LOG_DOWNLOAD 1 LOG_UPDATE 1 LOG_CONFIGURE 1 LOG_BUILD 1 LOG_INSTALL 1
+diff --git a/packages/libplacebo.cmake b/packages/libplacebo.cmake
+index b5797dc..953d58b 100644
+--- a/packages/libplacebo.cmake
++++ b/packages/libplacebo.cmake
+@@ -2,9 +2,6 @@ get_property(src_glad TARGET glad PROPERTY _EP_SOURCE_DIR)
+ get_property(src_fast_float TARGET fast_float PROPERTY _EP_SOURCE_DIR)
+ ExternalProject_Add(libplacebo
+     DEPENDS
+-        vulkan
+-        shaderc
+-        spirv-cross
+         lcms2
+         glad
+         fast_float
+@@ -25,10 +22,13 @@ ExternalProject_Add(libplacebo
+         --cross-file=${MESON_CROSS}
+         --default-library=static
+         -Dd3d11=enabled
++        -Dvulkan=disabled
++        -Dopengl=disabled
++        -Dglslang=disabled
++        -Dshaderc=disabled
+         -Ddebug=true
+         -Db_ndebug=true
+         -Doptimization=3
+-        -Dvulkan-registry='${MINGW_INSTALL_PREFIX}/share/vulkan/registry/vk.xml'
+         -Ddemos=false
+     BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR>
+     INSTALL_COMMAND ${EXEC} ninja -C <BINARY_DIR> install
+diff --git a/packages/mpv.cmake b/packages/mpv.cmake
+index a7e44de..cf3823c 100644
+--- a/packages/mpv.cmake
++++ b/packages/mpv.cmake
+@@ -1,25 +1,12 @@
+ ExternalProject_Add(mpv
+     DEPENDS
+-        angle-headers
+         ffmpeg
+         fribidi
+         lcms2
+-        libarchive
+         libass
+         libiconv
+-        libjpeg
+         libpng
+-        luajit
+-        uchardet
+-        mujs
+-        vulkan
+-        shaderc
+         libplacebo
+-        spirv-cross
+-        vapoursynth
+-        libsdl2
+-        subrandr
+-        libsixel
+         curl
+     GIT_REPOSITORY https://github.com/mpv-player/mpv.git
+     SOURCE_DIR ${SOURCE_LOCATION}
+@@ -40,22 +27,38 @@ ExternalProject_Add(mpv
+         -Dcplayer=false
+         -Dlibmpv=true
+         -Dpdf-build=disabled
+-        -Dlua=enabled
+-        -Djavascript=enabled
+-        -Dsdl2-gamepad=enabled
+-        -Dlibarchive=enabled
+-        -Dlibbluray=enabled
++        -Dlua=disabled
++        -Djavascript=disabled
++        -Dsdl2-gamepad=disabled
++        -Dlibarchive=disabled
++        -Dlibbluray=disabled
+         -Ddvdnav=disabled
+-        -Duchardet=enabled
++        -Duchardet=disabled
+         -Drubberband=disabled
+         -Dlcms2=enabled
+         -Dopenal=disabled
+-        -Dspirv-cross=enabled
+-        -Dvulkan=enabled
+-        -Dvapoursynth=enabled
+-        -Dsubrandr=enabled
+-        -Dsixel=enabled
+-        ${mpv_gl}
++        -Dspirv-cross=disabled
++        -Dvulkan=disabled
++        -Dshaderc=disabled
++        -Dvapoursynth=disabled
++        -Dsubrandr=disabled
++        -Dsixel=disabled
++        -Dgl=disabled
++        -Degl=disabled
++        -Degl-angle=disabled
++        -Dplain-gl=disabled
++        -Dgl-win32=disabled
++        -Dgl-dxinterop=disabled
++        -Degl-angle-lib=disabled
++        -Degl-angle-win32=disabled
++        -Dd3d11=enabled
++        -Dd3d-hwaccel=enabled
++        -Dd3d9-hwaccel=enabled
++        -Dcuda-hwaccel=disabled
++        -Dcuda-interop=disabled
++        -Dvaapi=disabled
++        -Dzimg=disabled
++        -Djpeg=disabled
+         -Dlibcurl=enabled
+         -Dc_args='-Wno-error=int-conversion'
+     BUILD_COMMAND ${EXEC} LTO_JOB=1 PDB=1 ninja -C <BINARY_DIR>
