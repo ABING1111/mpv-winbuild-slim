@@ -89,8 +89,17 @@ build() {
     else
         for p in ffmpeg libplacebo mpv; do
             rm -rf $buildroot/build$bit/packages/$p-prefix/src/$p-build
-            find $buildroot/build$bit/packages/$p-prefix/src/$p-stamp -maxdepth 1 -type f ! -iname '*.cmake' -size 0c -delete 2>/dev/null || true
+            rm -f $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-configure \
+                  $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-build \
+                  $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-install \
+                  $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-force-meson-configure \
+                  $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-strip-binary \
+                  $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-copy-binary \
+                  $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-copy-package-dir \
+                  $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-postremovebuild 2>/dev/null || true
         done
+        # restore order between restored sources/build stamps: keep untouched packages from rebuilding
+        find $buildroot/build$bit/packages -path '*-stamp/*' -type f ! -iname '*.cmake' -exec touch {} +
     fi
     
     ninja -C $buildroot/build$bit mpv
