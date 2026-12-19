@@ -100,8 +100,15 @@ build() {
         done
         # restored sources may be newer than restored build stamps: backdate sources so untouched packages stay built
         find $srcdir -not -path '*/.git/*' -exec touch -h -d '2020-01-01' {} + 2>/dev/null || true
+        # sources cache now has .git dirs for more packages than when build cache was created; fill missing check-git stamps
+        for d in $buildroot/build$bit/packages/*-prefix/src/*-stamp; do
+            n=$(basename "$d" -stamp)
+            if [ -f "$d/$n-download" ] && [ ! -f "$d/$n-check-git" ]; then
+                touch "$d/$n-check-git"
+            fi
+        done
         echo '--- ninja dry-run explain ---'
-        ninja -C $buildroot/build$bit -d explain -n mpv 2>&1 | head -80 || true
+        ninja -C $buildroot/build$bit -d explain -n mpv 2>&1 | head -400 || true
         echo '--- end dry-run ---'
     fi
     
