@@ -96,6 +96,7 @@ build() {
     else
         for p in ffmpeg libplacebo mpv; do
             rm -rf $buildroot/build$bit/packages/$p-prefix/src/$p-build
+            mkdir -p $buildroot/build$bit/packages/$p-prefix/src/$p-build
             rm -f $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-configure \
                   $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-build \
                   $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-install \
