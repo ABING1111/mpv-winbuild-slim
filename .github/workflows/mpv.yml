@@ -378,6 +378,8 @@ jobs:
       - name: Build
         id: build
         shell: bash
+        env:
+          SLIM_REBUILD_PKGS: mpv
         run: |
           chmod +x build.sh
           cd mpv-winbuild-cmake
@@ -394,7 +396,7 @@ jobs:
               git add -A
               git -c user.name=slim -c user.email=slim@local commit -qm "slim local build" || true
             fi
-          SLIM_SKIP_SYNC=1 bash ../build.sh -t '${{ matrix.bit }}' -c '${{ inputs.compiler }}' -s "${{ matrix.lgpl == true && 'true' || 'false' }}"
+          SLIM_SKIP_SYNC=1 SLIM_REBUILD_PKGS="${SLIM_REBUILD_PKGS:-ffmpeg libplacebo mpv}" bash ../build.sh -t '${{ matrix.bit }}' -c '${{ inputs.compiler }}' -s "${{ matrix.lgpl == true && 'true' || 'false' }}"
       - name: Collect logs
         if: ${{ always() }}
         run: |

@@ -70,7 +70,7 @@ build() {
     fi
 
     if [ -f "$gitdir/../slim-libmpv.patch" ]; then
-        grep -q -- '-Dlua=disabled' "$gitdir/packages/mpv.cmake" || { echo 'ERROR: slim mpv.cmake patch missing'; exit 1; }
+        grep -q -- '-Djavascript=disabled' "$gitdir/packages/mpv.cmake" || { echo 'ERROR: slim mpv.cmake patch missing'; exit 1; }
         grep -q -- '-Dvulkan=disabled' "$gitdir/packages/libplacebo.cmake" || { echo 'ERROR: slim libplacebo.cmake patch missing'; exit 1; }
         grep -q -- '--disable-encoders' "$gitdir/packages/ffmpeg.cmake" || { echo 'ERROR: slim ffmpeg.cmake patch missing'; exit 1; }
         echo 'slim patches verified in working tree'
@@ -94,7 +94,7 @@ build() {
         ninja -C $buildroot/build$bit update || true
         ninja -C $buildroot/build$bit mpv-fullclean || true
     else
-        for p in ffmpeg libplacebo mpv; do
+        for p in ${SLIM_REBUILD_PKGS:-ffmpeg libplacebo mpv}; do
             rm -rf $buildroot/build$bit/packages/$p-prefix/src/$p-build
             mkdir -p $buildroot/build$bit/packages/$p-prefix/src/$p-build
             rm -f $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-configure \

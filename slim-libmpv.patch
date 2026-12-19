@@ -177,10 +177,10 @@ index b5797dc..7a16fd0 100644
      BUILD_COMMAND ${EXEC} ninja -C <BINARY_DIR>
      INSTALL_COMMAND ${EXEC} ninja -C <BINARY_DIR> install
 diff --git a/packages/mpv.cmake b/packages/mpv.cmake
-index a7e44de..855eb69 100644
+index a7e44de..3be7c2d 100644
 --- a/packages/mpv.cmake
 +++ b/packages/mpv.cmake
-@@ -1,26 +1,15 @@
+@@ -1,26 +1,16 @@
  ExternalProject_Add(mpv
      DEPENDS
 -        angle-headers
@@ -192,7 +192,7 @@ index a7e44de..855eb69 100644
          libiconv
 -        libjpeg
          libpng
--        luajit
+         luajit
 -        uchardet
 -        mujs
 -        vulkan
@@ -209,16 +209,14 @@ index a7e44de..855eb69 100644
      GIT_REPOSITORY https://github.com/mpv-player/mpv.git
      SOURCE_DIR ${SOURCE_LOCATION}
      GIT_CLONE_FLAGS "--filter=tree:0"
-@@ -40,22 +29,38 @@ ExternalProject_Add(mpv
-         -Dcplayer=false
+@@ -41,21 +31,37 @@ ExternalProject_Add(mpv
          -Dlibmpv=true
          -Dpdf-build=disabled
--        -Dlua=enabled
+         -Dlua=enabled
 -        -Djavascript=enabled
 -        -Dsdl2-gamepad=enabled
 -        -Dlibarchive=enabled
 -        -Dlibbluray=enabled
-+        -Dlua=disabled
 +        -Djavascript=disabled
 +        -Dsdl2-gamepad=disabled
 +        -Dlibarchive=disabled
