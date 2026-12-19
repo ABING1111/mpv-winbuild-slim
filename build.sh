@@ -62,7 +62,16 @@ build() {
     fi
     cmake -Wno-dev --fresh -DTARGET_ARCH=$arch-w64-mingw32 $gcc_arch -DCOMPILER_TOOLCHAIN=$compiler "${clang_option[@]}" $extra_option -DENABLE_CCACHE=ON -DSINGLE_SOURCE_LOCATION=$srcdir -DRUSTUP_LOCATION=$buildroot/install_rustup -G Ninja -H$gitdir -B$buildroot/build$bit
 
-    ninja -C $buildroot/build$bit download || true
+    if [ -f "$gitdir/../slim-libmpv.patch" ]; then
+        grep -q -- '-Dlua=disabled' "$gitdir/packages/mpv.cmake" || { echo 'ERROR: slim mpv.cmake patch missing'; exit 1; }
+        grep -q -- '-Dvulkan=disabled' "$gitdir/packages/libplacebo.cmake" || { echo 'ERROR: slim libplacebo.cmake patch missing'; exit 1; }
+        grep -q -- '--disable-encoders' "$gitdir/packages/ffmpeg.cmake" || { echo 'ERROR: slim ffmpeg.cmake patch missing'; exit 1; }
+        echo 'slim patches verified in working tree'
+    fi
+
+    if [ "${SLIM_SKIP_SYNC:-0}" != "1" ]; then
+        ninja -C $buildroot/build$bit download || true
+    fi
 
     if [ "$compiler" == "gcc" ] && [ ! -f "$buildroot/build$bit/install/bin/cross-gcc" ]; then
         ninja -C $buildroot/build$bit gcc && rm -rf $buildroot/build$bit/toolchain
@@ -74,8 +83,15 @@ build() {
         ninja -C $buildroot/build$bit rustup-fullclean
         ninja -C $buildroot/build$bit rustup
     fi
-    ninja -C $buildroot/build$bit update
-    ninja -C $buildroot/build$bit mpv-fullclean
+    if [ "${SLIM_SKIP_SYNC:-0}" != "1" ]; then
+        ninja -C $buildroot/build$bit update || true
+        ninja -C $buildroot/build$bit mpv-fullclean || true
+    else
+        for p in ffmpeg libplacebo mpv; do
+            rm -rf $buildroot/build$bit/packages/$p-prefix/src/$p-build
+            find $buildroot/build$bit/packages/$p-prefix/src/$p-stamp -maxdepth 1 -type f ! -iname '*.cmake' -size 0c -delete 2>/dev/null || true
+        done
+    fi
     
     ninja -C $buildroot/build$bit mpv
 
