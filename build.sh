@@ -98,8 +98,11 @@ build() {
                   $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-copy-package-dir \
                   $buildroot/build$bit/packages/$p-prefix/src/$p-stamp/$p-postremovebuild 2>/dev/null || true
         done
-        # restore order between restored sources/build stamps: keep untouched packages from rebuilding
-        find $buildroot/build$bit/packages -path '*-stamp/*' -type f ! -iname '*.cmake' -exec touch {} +
+        # restored sources may be newer than restored build stamps: backdate sources so untouched packages stay built
+        find $srcdir -not -path '*/.git/*' -exec touch -h -d '2020-01-01' {} + 2>/dev/null || true
+        echo '--- ninja dry-run explain ---'
+        ninja -C $buildroot/build$bit -d explain -n mpv 2>&1 | head -80 || true
+        echo '--- end dry-run ---'
     fi
     
     ninja -C $buildroot/build$bit mpv
