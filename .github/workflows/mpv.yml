@@ -391,8 +391,10 @@ jobs:
           fi
             if [ -f ../slim-libmpv.patch ]; then
               git apply -v ../slim-libmpv.patch
+              git add -A
+              git -c user.name=slim -c user.email=slim@local commit -qm "slim local build" || true
             fi
-          bash ../build.sh -t '${{ matrix.bit }}' -c '${{ inputs.compiler }}' -s "${{ matrix.lgpl == true && 'true' || 'false' }}"
+          SLIM_SKIP_SYNC=1 bash ../build.sh -t '${{ matrix.bit }}' -c '${{ inputs.compiler }}' -s "${{ matrix.lgpl == true && 'true' || 'false' }}"
       - name: Collect logs
         if: ${{ always() }}
         run: |
